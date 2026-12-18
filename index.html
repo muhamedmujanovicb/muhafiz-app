@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e5a48">
+<title>Muhafiz — your hifz helper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230e5a48'/%3E%3Cg fill='none' stroke='%23e3c15a' stroke-width='2.4'%3E%3Crect x='11' y='11' width='18' height='18'/%3E%3Crect x='11' y='11' width='18' height='18' transform='rotate(45 20 20)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='3.2' fill='%23e3c15a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4eee1; --surface:#fffcf5; --surface-2:#f7f0e1; --ink:#1c2620; --muted:#69756d; --line:rgba(46,56,40,.13);
+  --green:#0e5a48; --green-2:#167560; --green-soft:#dcebe3; --gold:#b5891a; --gold-2:#e3c15a; --gold-soft:#f3e6bd;
+  --learn:#d4842a; --learn-soft:#f7e3c6; --weak:#b6452f; --weak-soft:#f5d9d2; --empty:#e5ddca; --empty-2:#ddd3bd;
+  --shadow:0 1px 2px rgba(30,30,10,.05),0 8px 24px rgba(60,50,20,.06);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --arabic:"Noto Naskh Arabic","Amiri","Scheherazade New","Traditional Arabic","Geeza Pro","Arabic Typesetting","Times New Roman",serif;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%230e5a48' stroke-opacity='.07' stroke-width='1'%3E%3Crect x='24' y='24' width='24' height='24'/%3E%3Crect x='24' y='24' width='24' height='24' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 36h12M60 36h12M36 0v12M36 60v12'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme=dark]{
+  --bg:#0c1512; --surface:#121f1a; --surface-2:#172822; --ink:#ebe5d4; --muted:#97a69c; --line:rgba(220,230,210,.11);
+  --green:#3db08c; --green-2:#53c39f; --green-soft:#1b3a30; --gold:#e0ba4f; --gold-2:#e8c862; --gold-soft:#3a3218;
+  --learn:#e7a14f; --learn-soft:#3d2c16; --weak:#e0725c; --weak-soft:#3e211b; --empty:#22332c; --empty-2:#1c2c26;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23e0ba4f' stroke-opacity='.05' stroke-width='1'%3E%3Crect x='24' y='24' width='24' height='24'/%3E%3Crect x='24' y='24' width='24' height='24' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 36h12M60 36h12M36 0v12M36 60v12'/%3E%3C/g%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg) var(--pattern);color:var(--ink);font:15px/1.5 var(--sans);-webkit-tap-highlight-color:transparent}
+a{color:var(--green)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:.005em}
+h2{font-size:1.18rem}
+h3{font-size:1.05rem}
+.ar{font-family:var(--arabic);direction:rtl;line-height:1.6}
+.ar.big{font-size:1.9rem;color:var(--green)}
+.muted{color:var(--muted)} .sm{font-size:.85rem}
+.eyebrow{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* layout */
+.app{display:flex;min-height:100vh}
+main{flex:1;min-width:0;max-width:980px;margin:0 auto;padding:0 14px 100px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 4px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:var(--gold-2)}
+[data-theme=dark] .brand .logo{background:#0e5a48}
+.brand b{font-family:var(--serif);font-size:1.3rem;display:block;line-height:1}
+.brand small{font-family:var(--arabic);color:var(--gold);font-size:.95rem;line-height:1.2}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted);text-decoration:none}
+.iconbtn.on{color:var(--green);border-color:var(--green)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;border-radius:12px}
+.nav a svg{width:22px;height:22px}
+.nav a.on{color:var(--green)}
+.nav a.on svg{stroke-width:2.2}
+.nav .navbrand{display:none}
+@media (min-width:900px){
+  .nav{position:sticky;top:0;height:100vh;width:210px;flex:none;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:22px 12px}
+  .nav a{flex:none;flex-direction:row;gap:12px;font-size:14.5px;padding:10px 14px}
+  .nav a.on{background:var(--green-soft)}
+  main{padding:0 30px 40px}
+}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-h.wrap{flex-wrap:wrap;align-items:center}
+.grid2{display:grid;gap:0 14px}
+@media (min-width:720px){.grid2{grid-template-columns:1fr 1fr}.grid2 .card{margin:14px 0 0}.grid2+.card{margin-top:14px}}
+.notice{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:14px;padding:10px 14px;margin:12px 0 0;font-size:.9rem}
+.notice.warn{background:var(--weak-soft);border-color:color-mix(in srgb,var(--weak) 40%,transparent)}
+.empty{text-align:center;padding:14px 6px;color:var(--muted)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:9px 14px;font-weight:600;font-size:.9rem;cursor:pointer;text-decoration:none;color:var(--ink);min-height:40px}
+.btn:hover{border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+[data-theme=dark] .btn.primary{color:#06140f}
+.btn.ghost{background:transparent}
+.btn.danger{background:var(--weak);border-color:var(--weak);color:#fff}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:.82rem}
+.danger-t{color:var(--weak)!important}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btnrow.tight{margin:0}
+.link{background:none;border:0;color:var(--green);font-weight:600;cursor:pointer;padding:6px 0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.84rem;font-weight:600;cursor:pointer;color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+[data-theme=dark] .chip.on{color:#06140f}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:9px;font-weight:600;font-size:.85rem;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button.on.m2{background:var(--green);color:#fff}
+.seg button.on.m1{background:var(--learn);color:#fff}
+.seg button.on.mf{background:var(--weak);color:#fff}
+input[type=number],input[type=text],input[type=search],input[type=date],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;max-width:100%}
+input[type=number]{width:76px}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--green) 45%,transparent);outline-offset:1px}
+textarea{width:100%;min-height:110px;resize:vertical;line-height:1.5}
+.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* rating */
+.rate{display:flex;gap:8px;flex-wrap:wrap}
+.rate button{flex:1;min-width:80px;border:1px solid var(--line);border-radius:12px;padding:9px 8px;font-weight:700;font-size:.88rem;cursor:pointer;background:var(--surface)}
+.rate.sm button{min-width:0;padding:6px 8px;font-size:.78rem;flex:none}
+.rate .r-strong{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent);background:var(--green-soft)}
+.rate .r-ok{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent);background:var(--gold-soft)}
+.rate .r-weak{color:var(--weak);border-color:color-mix(in srgb,var(--weak) 40%,transparent);background:var(--weak-soft)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.76rem;font-weight:700}
+.tag.strong{background:var(--green-soft);color:var(--green)} .tag.ok{background:var(--gold-soft);color:var(--gold)} .tag.weak{background:var(--weak-soft);color:var(--weak)} .tag.f{background:var(--weak-soft);color:var(--weak)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;background:var(--empty)}
+.dot.strong{background:var(--green)} .dot.ok{background:var(--gold)} .dot.weak{background:var(--weak)}
+
+/* bars */
+.bar{display:flex;height:8px;border-radius:99px;background:var(--empty);overflow:hidden;flex:1}
+.bar.lg{height:12px}
+.bar i{display:block;height:100%}
+.bar i.m{background:var(--green)} .bar i.l{background:var(--learn)}
+
+/* home */
+.hero{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,var(--surface) 55%,var(--green-soft))}
+.hero-text{flex:1 1 260px}
+.display{font-size:1.85rem;margin:6px 0 4px}
+.kpis{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap}
+.kpis b{font-family:var(--serif);font-size:1.6rem;display:block;line-height:1.1;color:var(--green)}
+.kpis span{font-size:.78rem;color:var(--muted)}
+.hero-ring{flex:none;margin:0 auto;text-decoration:none}
+.ring-p{font-family:var(--serif);font-weight:700;fill:var(--ink);font-size:30px}
+.ring-s{fill:var(--muted);font-size:11px;letter-spacing:.04em}
+.goal-top{display:flex;justify-content:space-between;margin-bottom:6px;font-size:.92rem}
+.mini-list{display:grid;gap:4px}
+.mrow{display:grid;grid-template-columns:minmax(90px,1.1fr) 2fr auto;gap:12px;align-items:center;padding:8px 4px;text-decoration:none;color:var(--ink);border-radius:10px}
+.mrow:hover{background:var(--surface-2)}
+.mrow small{color:var(--muted);font-variant-numeric:tabular-nums}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.drow:first-child{border-top:0;padding-top:0}
+.drow-name{text-decoration:none;color:var(--ink);flex:1 1 180px}
+.drow-name .ar{font-size:1.1rem;color:var(--green);margin-left:6px}
+.drow-name small{display:block;color:var(--muted);font-size:.8rem}
+.more{display:inline-block;margin-top:10px;font-weight:600;text-decoration:none}
+.upnext{border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));background:linear-gradient(180deg,var(--gold-soft),transparent 80%);border-radius:14px;padding:14px}
+.un-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.un-top h3{font-size:1.3rem;margin:2px 0}
+
+/* surah list */
+.toolbar{display:grid;gap:12px;position:sticky;top:0;z-index:5}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface-2)}
+.search input{border:0;background:none;flex:1;min-height:44px;outline:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.selrow{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.selrow label{display:flex;align-items:center;gap:6px}
+.slist{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.srow{display:grid;grid-template-columns:44px 1fr auto;grid-template-areas:"num name ar" "num prog prog";gap:2px 12px;align-items:center;padding:12px 14px;text-decoration:none;color:var(--ink);border-top:1px solid var(--line)}
+.srow:first-child{border-top:0}
+.srow:hover{background:var(--surface-2)}
+.snum{grid-area:num;position:relative;width:40px;height:40px;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--green)}
+.snum svg{position:absolute;inset:0;color:var(--gold)}
+.snum.done{color:#fff}
+.snum.done svg{color:var(--green)}
+.snum.done svg rect{fill:var(--green)}
+.sname{grid-area:name;min-width:0}
+.sname b{font-weight:650}
+.sname small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sar{grid-area:ar;font-family:var(--arabic);font-size:1.3rem;color:var(--green);direction:rtl}
+.sprog{grid-area:prog;display:flex;align-items:center;gap:10px}
+.sprog small{font-size:.75rem;color:var(--muted);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+@media (min-width:720px){.srow{grid-template-columns:44px minmax(180px,1.2fr) 1.4fr 110px;grid-template-areas:"num name prog ar"}}
+
+/* surah detail */
+.back{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-weight:600;text-decoration:none;font-size:.9rem}
+.shead-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.shead h1{font-size:2rem;margin:4px 0 0}
+.shead .ar.big{font-size:2.6rem;line-height:1.3}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pn{display:flex;justify-content:space-between;margin-top:12px;gap:8px}
+.pn a{font-size:.85rem;font-weight:600;text-decoration:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer;user-select:none;border:1px solid var(--line);border-radius:12px;padding:7px 12px;background:var(--surface)}
+.toggle.on{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.hint{font-size:.82rem;color:var(--muted);margin:10px 0}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.cell{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:.8rem;font-weight:650;cursor:pointer;position:relative;font-variant-numeric:tabular-nums;color:var(--muted);padding:0;transition:transform .08s}
+.cell:active{transform:scale(.92)}
+.cell.s2{background:var(--green);border-color:var(--green);color:#fff}
+[data-theme=dark] .cell.s2{color:#06140f}
+.cell.s1{background:var(--learn-soft);border-color:var(--learn);color:var(--learn)}
+.cell.f::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--weak);box-shadow:0 0 0 1.5px var(--surface)}
+.cell.rs{outline:3px solid var(--gold);outline-offset:1px}
+.rangebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:.9rem}
+.flags{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.85rem}
+.sub{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sub h3{margin-bottom:8px;font-size:1rem}
+
+/* revise */
+.listpick select{font-weight:600;min-width:170px}
+.ilist{list-style:none;margin:0;padding:0}
+.irow{display:flex;align-items:center;gap:8px;padding:8px 6px;border-top:1px solid var(--line);background:var(--surface);border-radius:10px}
+.irow:first-child{border-top:0}
+.irow.cur{background:var(--gold-soft)}
+.irow.dragging{opacity:.75;box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:2}
+.handle{cursor:grab;touch-action:none;color:var(--muted);font-size:1.15rem;padding:6px 4px;user-select:none}
+.inum{width:26px;text-align:center;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.iname{flex:1;min-width:0;text-align:left;background:none;border:0;cursor:pointer;padding:2px 0}
+.iname b{display:block;font-weight:650}
+.iname small{color:var(--muted);font-size:.78rem}
+.iact{display:flex;gap:2px}
+.iact button{border:0;background:none;width:32px;height:32px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.iact button:hover{background:var(--surface-2);color:var(--ink)}
+.addform{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.addform h3{margin-bottom:10px}
+.addform select{max-width:220px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.test{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface-2)}
+.prompt{font-size:1.08rem;margin:6px 0 10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.opts button{border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:var(--surface);cursor:pointer;font-weight:600}
+.opts button .ar{display:block;font-size:1.1rem;color:var(--green)}
+.opts button.right{background:var(--green-soft);border-color:var(--green)}
+.opts button.wrong{background:var(--weak-soft);border-color:var(--weak)}
+
+/* progress */
+.prog-hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center}
+.prog-hero .txt{flex:1 1 240px}
+.prog-hero .txt h2{font-size:1.5rem;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+@media (min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--serif);font-size:1.7rem;line-height:1.15;color:var(--ink)}
+.stat span{font-size:.78rem;color:var(--muted);font-weight:600}
+.stat.g b{color:var(--green)} .stat.a b{color:var(--learn)} .stat.y b{color:var(--gold)}
+#tap{width:100%;display:block;border-radius:8px;cursor:crosshair;touch-action:manipulation}
+.tapinfo{min-height:24px;font-size:.88rem;margin-top:8px;color:var(--muted)}
+.juzgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (min-width:640px){.juzgrid{grid-template-columns:repeat(10,1fr)}}
+.jt{position:relative;aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--empty);overflow:hidden;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.jt .jf{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--green-2),var(--green))}
+.jt.done .jf{background:linear-gradient(180deg,var(--gold-2),var(--gold))}
+.jt b,.jt small{position:relative;z-index:1}
+.jt b{font-family:var(--serif);font-size:1.15rem;line-height:1}
+.jt small{font-size:.66rem;font-weight:700;opacity:.8}
+.jt.hi b,.jt.hi small{color:#fff}
+.sky{display:flex;align-items:flex-end;gap:1px;height:130px;padding-top:4px}
+.sk{flex:1;min-width:1px;background:var(--empty);border-radius:2px 2px 0 0;display:flex;flex-direction:column-reverse;overflow:hidden}
+.sk i{display:block;width:100%}
+.sk i.m{background:var(--green)} .sk i.l{background:var(--learn)}
+.sk:hover{outline:1px solid var(--gold)}
+.skylab{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:4px}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;max-width:560px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--empty)}
+.heat i.l1{background:color-mix(in srgb,var(--green) 30%,var(--empty))}
+.heat i.l2{background:color-mix(in srgb,var(--green) 55%,var(--empty))}
+.heat i.l3{background:color-mix(in srgb,var(--green) 80%,var(--empty))}
+.heat i.l4{background:var(--gold)}
+.heat i.x{background:transparent}
+.lchart{width:100%;height:170px;display:block}
+.lc-lab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+
+/* milestones */
+.msgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ms{border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:center;background:var(--surface-2);position:relative}
+.ms .medal{width:54px;height:54px;margin:0 auto 8px;color:var(--empty-2)}
+.ms.on{background:linear-gradient(180deg,var(--gold-soft),var(--surface));border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.ms.on .medal{color:var(--gold)}
+.ms b{display:block;font-family:var(--serif);font-size:.98rem;line-height:1.25}
+.ms small{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
+.ms .bar{margin-top:8px;height:5px}
+.ms:not(.on) b{color:var(--muted)}
+.msgroup{margin:20px 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.goal-row{padding:12px 0;border-top:1px solid var(--line)}
+.goal-row:first-child{border-top:0}
+.goal-row .gh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}
+.goal-row .gh b{font-weight:650}
+.goal-row .gm{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:4px}
+.goalform{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+@media (min-width:640px){.goalform{grid-template-columns:2fr 1.3fr 1fr auto auto;align-items:center}}
+
+/* settings */
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.setrow:first-of-type{border-top:0}
+.setrow small{display:block;color:var(--muted);font-size:.78rem}
+.howto{padding-left:20px;margin:6px 0 0}
+.howto li{margin:6px 0}
+.howto code{background:var(--surface-2);padding:1px 6px;border-radius:6px;font-size:.85em;word-break:break-all}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin:24px 0}
+.ok-t{color:var(--green);font-weight:600} .warn-t{color:var(--weak);font-weight:600}
+
+/* modal / toast */
+#modal{position:fixed;inset:0;background:rgba(10,15,12,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+#modal.open{display:flex}
+.mbox{background:var(--surface);border-radius:18px;padding:20px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mbox p{color:var(--muted);margin:8px 0 14px}
+.mbox input{width:100%;margin-bottom:14px}
+.mact{display:flex;gap:8px;justify-content:flex-end}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:70;display:grid;gap:8px;width:min(92vw,380px);pointer-events:none}
+.toast{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(-10px);transition:.25s}
+.toast.in{opacity:1;transform:none}
+.toast b{display:block}
+.toast span{font-size:.85rem;opacity:.85}
+.toast.tms{background:linear-gradient(135deg,#0e5a48,#0b4638);color:#fff;border:1px solid #e3c15a}
+.tstar{font-size:1.6rem;color:#e3c15a}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:65}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav"></nav>
+  <main>
+    <header class="top">
+      <a class="brand" href="#home">
+        <span class="logo"><svg width="22" height="22" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="2.6"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/></g><circle cx="20" cy="20" r="4" fill="currentColor"/></svg></span>
+        <span><b>Muhafiz</b><small>مُحافِظ</small></span>
+      </a>
+      <a class="iconbtn" id="gear" href="#settings" aria-label="Settings and backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    </header>
+    <div id="banner"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="modal"></div>
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+/* ================= DATA ================= */
+// [Arabic, transliteration, meaning, ayahs, M=Meccan/D=Medinan, starting page (Madani mushaf)]
+const RAW=[
+["الفاتحة","Al-Fatihah","The Opening",7,"M",1],["البقرة","Al-Baqarah","The Cow",286,"D",2],["آل عمران","Aal-Imran","Family of Imran",200,"D",50],["النساء","An-Nisa","The Women",176,"D",77],["المائدة","Al-Ma'idah","The Table Spread",120,"D",106],["الأنعام","Al-An'am","The Cattle",165,"M",128],["الأعراف","Al-A'raf","The Heights",206,"M",151],["الأنفال","Al-Anfal","The Spoils of War",75,"D",177],["التوبة","At-Tawbah","The Repentance",129,"D",187],["يونس","Yunus","Jonah",109,"M",208],
+["هود","Hud","Hud",123,"M",221],["يوسف","Yusuf","Joseph",111,"M",235],["الرعد","Ar-Ra'd","The Thunder",43,"D",249],["إبراهيم","Ibrahim","Abraham",52,"M",255],["الحجر","Al-Hijr","The Rocky Tract",99,"M",262],["النحل","An-Nahl","The Bee",128,"M",267],["الإسراء","Al-Isra","The Night Journey",111,"M",282],["الكهف","Al-Kahf","The Cave",110,"M",293],["مريم","Maryam","Mary",98,"M",305],["طه","Ta-Ha","Ta-Ha",135,"M",312],
+["الأنبياء","Al-Anbiya","The Prophets",112,"M",322],["الحج","Al-Hajj","The Pilgrimage",78,"D",332],["المؤمنون","Al-Mu'minun","The Believers",118,"M",342],["النور","An-Nur","The Light",64,"D",350],["الفرقان","Al-Furqan","The Criterion",77,"M",359],["الشعراء","Ash-Shu'ara","The Poets",227,"M",367],["النمل","An-Naml","The Ant",93,"M",377],["القصص","Al-Qasas","The Stories",88,"M",385],["العنكبوت","Al-Ankabut","The Spider",69,"M",396],["الروم","Ar-Rum","The Romans",60,"M",404],
+["لقمان","Luqman","Luqman",34,"M",411],["السجدة","As-Sajdah","The Prostration",30,"M",415],["الأحزاب","Al-Ahzab","The Confederates",73,"D",418],["سبأ","Saba","Sheba",54,"M",428],["فاطر","Fatir","The Originator",45,"M",434],["يس","Ya-Sin","Ya-Sin",83,"M",440],["الصافات","As-Saffat","Those Ranged in Ranks",182,"M",446],["ص","Sad","The Letter Sad",88,"M",453],["الزمر","Az-Zumar","The Groups",75,"M",458],["غافر","Ghafir","The Forgiver",85,"M",467],
+["فصلت","Fussilat","Explained in Detail",54,"M",477],["الشورى","Ash-Shura","The Consultation",53,"M",483],["الزخرف","Az-Zukhruf","The Ornaments of Gold",89,"M",489],["الدخان","Ad-Dukhan","The Smoke",59,"M",496],["الجاثية","Al-Jathiyah","The Kneeling",37,"M",499],["الأحقاف","Al-Ahqaf","The Sand Dunes",35,"M",502],["محمد","Muhammad","Muhammad",38,"D",507],["الفتح","Al-Fath","The Victory",29,"D",511],["الحجرات","Al-Hujurat","The Chambers",18,"D",515],["ق","Qaf","The Letter Qaf",45,"M",518],
+["الذاريات","Adh-Dhariyat","The Scattering Winds",60,"M",520],["الطور","At-Tur","The Mount",49,"M",523],["النجم","An-Najm","The Star",62,"M",526],["القمر","Al-Qamar","The Moon",55,"M",528],["الرحمن","Ar-Rahman","The Most Merciful",78,"D",531],["الواقعة","Al-Waqi'ah","The Inevitable Event",96,"M",534],["الحديد","Al-Hadid","The Iron",29,"D",537],["المجادلة","Al-Mujadilah","The Pleading Woman",22,"D",542],["الحشر","Al-Hashr","The Gathering",24,"D",545],["الممتحنة","Al-Mumtahanah","The Examined One",13,"D",549],
+["الصف","As-Saff","The Ranks",14,"D",551],["الجمعة","Al-Jumu'ah","Friday",11,"D",553],["المنافقون","Al-Munafiqun","The Hypocrites",11,"D",554],["التغابن","At-Taghabun","Mutual Loss and Gain",18,"D",556],["الطلاق","At-Talaq","Divorce",12,"D",558],["التحريم","At-Tahrim","The Prohibition",12,"D",560],["الملك","Al-Mulk","The Dominion",30,"M",562],["القلم","Al-Qalam","The Pen",52,"M",564],["الحاقة","Al-Haqqah","The Inevitable Reality",52,"M",566],["المعارج","Al-Ma'arij","The Ascending Stairways",44,"M",568],
+["نوح","Nuh","Noah",28,"M",570],["الجن","Al-Jinn","The Jinn",28,"M",572],["المزمل","Al-Muzzammil","The Enwrapped One",20,"M",574],["المدثر","Al-Muddaththir","The Cloaked One",56,"M",575],["القيامة","Al-Qiyamah","The Resurrection",40,"M",577],["الإنسان","Al-Insan","Man",31,"D",578],["المرسلات","Al-Mursalat","Those Sent Forth",50,"M",580],["النبأ","An-Naba","The Great News",40,"M",582],["النازعات","An-Nazi'at","Those Who Pull Out",46,"M",583],["عبس","Abasa","He Frowned",42,"M",585],
+["التكوير","At-Takwir","The Folding Up",29,"M",586],["الانفطار","Al-Infitar","The Cleaving",19,"M",587],["المطففين","Al-Mutaffifin","The Defrauders",36,"M",587],["الانشقاق","Al-Inshiqaq","The Splitting Open",25,"M",589],["البروج","Al-Buruj","The Constellations",22,"M",590],["الطارق","At-Tariq","The Night Visitor",17,"M",591],["الأعلى","Al-A'la","The Most High",19,"M",591],["الغاشية","Al-Ghashiyah","The Overwhelming",26,"M",592],["الفجر","Al-Fajr","The Dawn",30,"M",593],["البلد","Al-Balad","The City",20,"M",594],
+["الشمس","Ash-Shams","The Sun",15,"M",595],["الليل","Al-Layl","The Night",21,"M",595],["الضحى","Ad-Duha","The Morning Light",11,"M",596],["الشرح","Ash-Sharh","The Relief",8,"M",596],["التين","At-Tin","The Fig",8,"M",597],["العلق","Al-Alaq","The Clinging Clot",19,"M",597],["القدر","Al-Qadr","The Night of Decree",5,"M",598],["البينة","Al-Bayyinah","The Clear Proof",8,"D",598],["الزلزلة","Az-Zalzalah","The Earthquake",8,"D",599],["العاديات","Al-Adiyat","The Chargers",11,"M",599],
+["القارعة","Al-Qari'ah","The Striking Calamity",11,"M",600],["التكاثر","At-Takathur","Competition in Increase",8,"M",600],["العصر","Al-Asr","Time",3,"M",601],["الهمزة","Al-Humazah","The Slanderer",9,"M",601],["الفيل","Al-Fil","The Elephant",5,"M",601],["قريش","Quraysh","Quraysh",4,"M",602],["الماعون","Al-Ma'un","Small Kindnesses",7,"M",602],["الكوثر","Al-Kawthar","Abundance",3,"M",602],["الكافرون","Al-Kafirun","The Disbelievers",6,"M",603],["النصر","An-Nasr","The Help",3,"D",603],
+["المسد","Al-Masad","The Palm Fibre",5,"M",603],["الإخلاص","Al-Ikhlas","Sincerity",4,"M",604],["الفلق","Al-Falaq","The Daybreak",5,"M",604],["الناس","An-Nas","Mankind",6,"M",604]
+];
+// Juz start points [surah, ayah]
+const JUZ_START=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+
+const S=RAW.map((r,i)=>({n:i+1,ar:r[0],tr:r[1],en:r[2],ay:r[3],type:r[4]==='D'?'Medinan':'Meccan',page:r[5]}));
+const OFF=[0];let _acc=0;S.forEach(s=>{OFF[s.n]=_acc;_acc+=s.ay;});
+const TOTAL=_acc; // 6236
+const JUZ_G=JUZ_START.map(([s,a])=>OFF[s]+a-1);
+const JUZ_OF=new Uint8Array(TOTAL);
+for(let j=0;j<30;j++){const st=JUZ_G[j],en=j<29?JUZ_G[j+1]:TOTAL;for(let g=st;g<en;g++)JUZ_OF[g]=j+1;}
+const JUZ_SIZE=new Array(31).fill(0);for(let g=0;g<TOTAL;g++)JUZ_SIZE[JUZ_OF[g]]++;
+S.forEach(s=>{s.juzA=JUZ_OF[OFF[s.n]];s.juzB=JUZ_OF[OFF[s.n]+s.ay-1];});
+(function(){const raw=S.map((s,i)=>Math.max((i<113?S[i+1].page:605)-s.page,0.34));const sum=raw.reduce((a,b)=>a+b,0);S.forEach((s,i)=>s.pw=raw[i]*604/sum/s.ay);})();
+const RL={strong:'Strong',ok:'Okay',weak:'Weak'};
+
+/* ================= HELPERS ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pctS=(a,b)=>b?Math.round(a/b*100):0;
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+const parseD=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
+const dayDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const fmtDate=k=>parseD(k).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function ago(t){if(!t)return 'never';const d=dayDiff(dkey(new Date(t)),today());return d<=0?'today':d===1?'yesterday':d+' days ago';}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+/* ================= STATE ================= */
+const KEY='muhafiz.v1';
+function fresh(){const id=uid();return{v:1,created:Date.now(),st:{},fl:{},notes:{},last:{},rv:[],revCount:0,log:{},snaps:{},
+  lists:[{id,name:'Daily revision',items:[],cur:null,cycles:0}],active:id,ms:{},goals:[],tests:{n:0,ok:0,qn:0,qok:0},
+  settings:{theme:'auto',goal:5,pace:1},lastBackup:0};}
+let state,storageOK=true;
+function migrate(o){const f=fresh();for(const k in f)if(!(k in o))o[k]=f[k];o.settings=Object.assign(f.settings,o.settings||{});o.tests=Object.assign(f.tests,o.tests||{});if(!Array.isArray(o.lists)||!o.lists.length){o.lists=f.lists;o.active=f.active;}if(!o.lists.some(l=>l.id===o.active))o.active=o.lists[0].id;return o;}
+function load(){
+  try{const t='__muhafiz_test';localStorage.setItem(t,'1');if(localStorage.getItem(t)!=='1')throw 0;localStorage.removeItem(t);
+    const raw=localStorage.getItem(KEY);state=raw?migrate(JSON.parse(raw)):fresh();}
+  catch(e){storageOK=false;state=fresh();}
+}
+let saveT=null;
+function flush(){clearTimeout(saveT);saveT=null;if(!storageOK)return;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOK=false;renderBanner();}}
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,200);}
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+
+const ui={mode:'2',range:false,rangeStart:null,q:'',filter:'all',sort:'mushaf',juz:0,test:null,surah:0};
+
+/* ================= CORE LOGIC ================= */
+const stStr=n=>state.st[n]||'0'.repeat(S[n-1].ay);
+function cnt(n){const s=state.st[n];let m=0,l=0;if(s)for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);if(c===50)m++;else if(c===49)l++;}return{m,l};}
+const full=n=>{const s=state.st[n];return !!s&&s.indexOf('0')<0&&s.indexOf('1')<0;};
+function dayLog(k){k=k||today();return state.log[k]||(state.log[k]={m:0,r:0,a:0});}
+function totals(){
+  let mem=0,learn=0,sm=0,sl=0,pages=0;const juz=new Array(31).fill(0);
+  for(const s of S){const str=state.st[s.n];if(!str)continue;let m=0,l=0;
+    for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);if(c===50){m++;juz[JUZ_OF[OFF[s.n]+i]]++;}else if(c===49)l++;}
+    mem+=m;learn+=l;pages+=m*s.pw;if(m===s.ay)sm++;else if(m+l>0)sl++;}
+  let juzDone=0;for(let j=1;j<=30;j++)if(juz[j]===JUZ_SIZE[j])juzDone++;
+  return{mem,learn,sm,sl,juz,juzDone,pages};
+}
+function setRange(n,a,b,val){
+  const s=S[n-1];a=clamp(a|0,1,s.ay);b=clamp(b|0,1,s.ay);if(a>b)[a,b]=[b,a];
+  const arr=stStr(n).split('');let dm=0,ch=0;
+  for(let i=a-1;i<b;i++)if(arr[i]!==val){if(arr[i]==='2')dm--;if(val==='2')dm++;arr[i]=val;ch++;}
+  if(!ch)return 0;
+  const str=arr.join('');if(/^0+$/.test(str))delete state.st[n];else state.st[n]=str;
+  const d=dayLog();d.m+=dm;d.a+=ch;
+  commit();state.snaps[today()]=totals().mem;save();return ch;
+}
+function toggleFlags(n,a,b){
+  const set=new Set(state.fl[n]||[]);const allOn=[...Array(b-a+1)].every((_,i)=>set.has(a+i));
+  for(let i=a;i<=b;i++){if(allOn)set.delete(i);else set.add(i);}
+  if(set.size)state.fl[n]=[...set].sort((x,y)=>x-y);else delete state.fl[n];save();
+}
+// spaced review
+function interval(L){if(!L)return 0;let d=L.r==='weak'?1:L.r==='ok'?3:[5,10,20,30][Math.min((L.k||1)-1,3)];return Math.max(1,Math.round(d*(+state.settings.pace||1)));}
+function logReview(n,a,b,r){
+  const t=Date.now();state.rv.push({t,s:n,a,b,r});if(state.rv.length>4000)state.rv.splice(0,state.rv.length-4000);
+  const L=state.last[n]||{c:0,k:0};L.t=t;L.r=r;L.c=(L.c||0)+1;L.k=r==='strong'?(L.k||0)+1:0;state.last[n]=L;
+  state.revCount=(state.revCount||0)+1;dayLog().r++;commit();
+}
+function dueInfo(n){const L=state.last[n];if(!L)return{never:true,overdue:true,days:0};const due=parseD(dkey(new Date(L.t))).getTime()+interval(L)*864e5;const days=Math.floor((Date.now()-due)/864e5);return{due,overdue:Date.now()>=due,days,L};}
+function dueList(){
+  const out=[];for(const s of S){const c=cnt(s.n);if(!c.m)continue;const d=dueInfo(s.n);if(d.overdue)out.push({s,c,d,score:(d.L&&d.L.r==='weak'?1e4:0)+(d.never?5e3:d.days)});}
+  return out.sort((x,y)=>y.score-x.score||x.s.n-y.s.n);
+}
+function streaks(){
+  const act=k=>{const d=state.log[k];return !!d&&(d.a>0||d.r>0);};
+  let cur=0;const d=new Date();if(!act(dkey(d)))d.setDate(d.getDate()-1);while(act(dkey(d))){cur++;d.setDate(d.getDate()-1);}
+  const keys=Object.keys(state.log).filter(act).sort();let best=0,run=0,prev=null;
+  for(const k of keys){run=prev&&dayDiff(prev,k)===1?run+1:1;best=Math.max(best,run);prev=k;}
+  return{cur,best:Math.max(best,cur)};
+}
+// revision lists
+const activeList=()=>state.lists.find(l=>l.id===state.active)||state.lists[0];
+const curItem=L=>L.items.find(i=>i.id===L.cur)||L.items[0]||null;
+function itemLabel(it){const s=S[it.s-1];return s.tr+(it.a===1&&it.b===s.ay?'':` · ${it.a}–${it.b}`);}
+function advance(L,it){const i=L.items.indexOf(it);const nx=(i+1)%L.items.length;if(nx===0&&L.items.length)L.cycles=(L.cycles||0)+1;L.cur=L.items[nx]?L.items[nx].id:null;}
+function memRanges(n){const str=state.st[n]||'';const out=[];let st=-1;for(let i=0;i<=str.length;i++){if(str[i]==='2'){if(st<0)st=i;}else if(st>=0){out.push([st+1,i]);st=-1;}}return out;}
+
+/* ================= MILESTONES ================= */
+const MS=[
+ {g:'Journey',id:'a1',t:'First step',d:'Memorize your first ayah',c:x=>x.mem>=1},
+ {g:'Journey',id:'s1',t:'First surah',d:'Complete your first surah',c:x=>x.sm>=1},
+ {g:'Journey',id:'a100',t:'100 ayahs',d:'Memorize 100 ayahs',c:x=>x.mem>=100,p:x=>[x.mem,100]},
+ {g:'Journey',id:'a500',t:'500 ayahs',d:'Memorize 500 ayahs',c:x=>x.mem>=500,p:x=>[x.mem,500]},
+ {g:'Journey',id:'a1000',t:'1,000 ayahs',d:'Memorize 1,000 ayahs',c:x=>x.mem>=1000,p:x=>[x.mem,1000]},
+ {g:'Journey',id:'a2000',t:'2,000 ayahs',d:'Memorize 2,000 ayahs',c:x=>x.mem>=2000,p:x=>[x.mem,2000]},
+ {g:'Journey',id:'half',t:'Half the Qurʾan',d:'3,118 ayahs memorized',c:x=>x.mem>=3118,p:x=>[x.mem,3118]},
+ {g:'Journey',id:'a5000',t:'5,000 ayahs',d:'Memorize 5,000 ayahs',c:x=>x.mem>=5000,p:x=>[x.mem,5000]},
+ {g:'Journey',id:'hafiz',t:'Hafiz',d:'The entire Qurʾan — 6,236 ayahs',c:x=>x.mem>=TOTAL,p:x=>[x.mem,TOTAL]},
+ {g:'Surahs',id:'fat',t:'Umm al-Kitab',d:'Memorize Al-Fatihah',c:()=>full(1)},
+ {g:'Surahs',id:'qul',t:'The three Quls',d:'Al-Ikhlas, Al-Falaq and An-Nas',c:()=>full(112)&&full(113)&&full(114)},
+ {g:'Surahs',id:'s10',t:'10 surahs',d:'Complete 10 surahs',c:x=>x.sm>=10,p:x=>[x.sm,10]},
+ {g:'Surahs',id:'s25',t:'25 surahs',d:'Complete 25 surahs',c:x=>x.sm>=25,p:x=>[x.sm,25]},
+ {g:'Surahs',id:'s57',t:'Half the surahs',d:'Complete 57 surahs',c:x=>x.sm>=57,p:x=>[x.sm,57]},
+ {g:'Surahs',id:'mulk',t:'Al-Mulk',d:'Memorize Surah Al-Mulk',c:()=>full(67)},
+ {g:'Surahs',id:'yasin',t:'Ya-Sin',d:'Memorize Surah Ya-Sin',c:()=>full(36)},
+ {g:'Surahs',id:'rahman',t:'Ar-Rahman',d:'Memorize Surah Ar-Rahman',c:()=>full(55)},
+ {g:'Surahs',id:'waqiah',t:'Al-Waqiʿah',d:'Memorize Surah Al-Waqiʿah',c:()=>full(56)},
+ {g:'Surahs',id:'kahf',t:'Al-Kahf',d:'Memorize Surah Al-Kahf',c:()=>full(18)},
+ {g:'Surahs',id:'baq',t:'Al-Baqarah',d:'The longest surah — 286 ayahs',c:()=>full(2),p:()=>[cnt(2).m,286]},
+ {g:'Juz',id:'j30',t:'Juz ʿAmma',d:'Complete Juz 30',c:x=>x.juz[30]===JUZ_SIZE[30],p:x=>[x.juz[30],JUZ_SIZE[30]]},
+ {g:'Juz',id:'j29',t:'Juz Tabarak',d:'Complete Juz 29',c:x=>x.juz[29]===JUZ_SIZE[29],p:x=>[x.juz[29],JUZ_SIZE[29]]},
+ {g:'Juz',id:'jany',t:'First juz',d:'Complete any juz',c:x=>x.juzDone>=1},
+ {g:'Juz',id:'j5',t:'5 juz',d:'Complete five juz',c:x=>x.juzDone>=5,p:x=>[x.juzDone,5]},
+ {g:'Juz',id:'j10',t:'10 juz',d:'A third of the Qurʾan',c:x=>x.juzDone>=10,p:x=>[x.juzDone,10]},
+ {g:'Juz',id:'j15',t:'15 juz',d:'Halfway by juz',c:x=>x.juzDone>=15,p:x=>[x.juzDone,15]},
+ {g:'Juz',id:'j20',t:'20 juz',d:'Two thirds complete',c:x=>x.juzDone>=20,p:x=>[x.juzDone,20]},
+ {g:'Juz',id:'j30all',t:'All 30 juz',d:'Every juz complete',c:x=>x.juzDone>=30,p:x=>[x.juzDone,30]},
+ {g:'Consistency',id:'st3',t:'3-day streak',d:'Show up three days in a row',c:x=>x.best>=3,p:x=>[x.best,3]},
+ {g:'Consistency',id:'st7',t:'One week',d:'7-day streak',c:x=>x.best>=7,p:x=>[x.best,7]},
+ {g:'Consistency',id:'st30',t:'One month',d:'30-day streak',c:x=>x.best>=30,p:x=>[x.best,30]},
+ {g:'Consistency',id:'st100',t:'100 days',d:'100-day streak',c:x=>x.best>=100,p:x=>[x.best,100]},
+ {g:'Consistency',id:'rv10',t:'Reviser',d:'Log 10 revisions',c:x=>x.rev>=10,p:x=>[x.rev,10]},
+ {g:'Consistency',id:'rv100',t:'Steadfast',d:'Log 100 revisions',c:x=>x.rev>=100,p:x=>[x.rev,100]},
+ {g:'Consistency',id:'rv500',t:'Guardian',d:'Log 500 revisions',c:x=>x.rev>=500,p:x=>[x.rev,500]},
+ {g:'Consistency',id:'t25',t:'Self-examiner',d:'Take 25 self-tests',c:x=>x.tests>=25,p:x=>[x.tests,25]},
+];
+function goalProg(g,x){switch(g.kind){case'surah':return[cnt(g.target).m,S[g.target-1].ay];case'juz':return[x.juz[g.target],JUZ_SIZE[g.target]];case'ayahs':return[x.mem,g.target];case'surahs':return[x.sm,g.target];}return[0,1];}
+function msContext(){const x=totals();x.best=streaks().best;x.rev=state.revCount||0;x.tests=(state.tests.n||0)+(state.tests.qn||0);return x;}
+function checkMilestones(quiet){
+  const x=msContext();const got=[];
+  for(const m of MS){const ok=!!m.c(x);if(ok&&!state.ms[m.id]){state.ms[m.id]=today();got.push({t:m.t,d:m.d});}else if(!ok&&state.ms[m.id])delete state.ms[m.id];}
+  for(const g of state.goals){const[a,b]=goalProg(g,x);const done=b>0&&a>=b;if(done&&!g.doneAt){g.doneAt=today();got.push({t:'Goal achieved',d:g.title});}else if(!done&&g.doneAt)g.doneAt=null;}
+  if(got.length&&!quiet){got.slice(0,3).forEach((m,i)=>setTimeout(()=>toast(m.t,m.d,'tms'),i*600));confetti();}
+}
+function commit(){checkMilestones();save();}
+
+/* ================= UI PIECES ================= */
+const ICON={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ surahs:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M9 7h7M9 11h5"/>',
+ revise:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+ progress:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+ milestones:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>'
+};
+const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const STAR='<svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/></g></svg>';
+const STAR_FILL='<svg viewBox="0 0 40 40"><g fill="currentColor"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/></g></svg>';
+const MEDAL='<svg viewBox="0 0 60 60"><g fill="currentColor"><rect x="14" y="14" width="32" height="32" rx="3"/><rect x="14" y="14" width="32" height="32" rx="3" transform="rotate(45 30 30)"/></g><circle cx="30" cy="30" r="11" fill="none" stroke="var(--surface)" stroke-width="2"/><path d="M30 22.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="var(--surface)"/></svg>';
+
+function renderNav(){
+  const items=[['home','Home'],['surahs','Surahs'],['revise','Revise'],['progress','Progress'],['milestones','Milestones']];
+  $('#nav').innerHTML=items.map(([k,l])=>`<a href="#${k}" data-r="${k}">${svgI(k)}<span>${l}</span></a>`).join('');
+}
+function ring(mem,learn,size,sw,sub){
+  size=size||150;sw=sw||12;sub=sub||'of the Qurʾan';
+  const r=(size-sw)/2,c=size/2,C=2*Math.PI*r,lm=C*mem/TOTAL,ll=C*(mem+learn)/TOTAL;
+  const p=mem/TOTAL*100,pt=p===0?'0':p<10?p.toFixed(1):p>=100?'100':Math.round(p);
+  const k=size/150;
+  const arc=(len,col)=>len>0?`<circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"/>`:'';
+  return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${pt}% memorized">
+   <circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:var(--empty)" stroke-width="${sw}"/>${arc(ll,'var(--learn)')}${arc(lm,'var(--green)')}
+   <text x="${c}" y="${c+4*k}" text-anchor="middle" class="ring-p" style="font-size:${30*k}px">${pt}%</text>
+   <text x="${c}" y="${c+22*k}" text-anchor="middle" class="ring-s" style="font-size:${11*k}px">${sub}</text></svg>`;
+}
+const bar=(m,l,t,cls)=>`<span class="bar ${cls||''}"><i class="m" style="width:${t?m/t*100:0}%"></i><i class="l" style="width:${t?l/t*100:0}%"></i></span>`;
+const rateBtns=(act,id)=>['strong','ok','weak'].map(r=>`<button class="r-${r}" data-act="${act}" data-id="${id}" data-r="${r}">${RL[r]}</button>`).join('');
+function miniRow(s){const c=cnt(s.n);return `<a class="mrow" href="#surah/${s.n}"><span><b>${s.tr}</b></span>${bar(c.m,c.l,s.ay)}<small>${c.m}/${s.ay}</small></a>`;}
+function dueRows(list){
+  return list.map(({s,c,d})=>`<div class="drow"><a class="drow-name" href="#surah/${s.n}"><b>${s.tr}</b><span class="ar">${s.ar}</span>
+   <small>${d.never?'Not revised yet':`Last ${ago(d.L.t)} · <span class="dot ${d.L.r}"></span>${RL[d.L.r]}`}${c.m<s.ay?` · ${c.m}/${s.ay} ayahs memorized`:''}</small></a>
+   <div class="rate sm">${rateBtns('surahrate',s.n)}</div></div>`).join('');
+}
+function upNext(L,it){
+  const s=S[it.s-1],i=L.items.indexOf(it);
+  return `<div class="upnext"><div class="un-top"><div><div class="eyebrow">${i+1} of ${L.items.length}${L.cycles?` · round ${L.cycles+1}`:''}</div>
+   <h3>${esc(itemLabel(it))}</h3><small class="muted">${plural(it.b-it.a+1,'ayah')} · ${it.lt?'last revised '+ago(it.lt):'not revised yet'}</small></div>
+   <div class="ar big">${s.ar}</div></div>
+   <p class="muted sm" style="margin:0 0 8px">Revised it? How did it go?</p>
+   <div class="rate">${rateBtns('itemrate',it.id)}</div>
+   <div style="display:flex;justify-content:space-between;margin-top:6px"><a class="link" href="#surah/${s.n}">Open surah</a><button class="link" data-act="skip">Skip →</button></div></div>`;
+}
+function hijri(){try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(new Date());}catch(e){return'';}}
+
+/* ================= VIEWS ================= */
+function renderHome(){
+  const x=totals(),st=streaks(),L=state.log[today()]||{m:0,r:0,a:0},goal=+state.settings.goal||5;
+  const due=dueList(),list=activeList(),cur=curItem(list);
+  const inprog=S.filter(s=>{const c=cnt(s.n);return c.l>0||(c.m>0&&c.m<s.ay);}).slice(0,8);
+  const weak=S.filter(s=>state.last[s.n]&&state.last[s.n].r==='weak'&&cnt(s.n).m>0);
+  const dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),h=hijri();
+  const newToday=Math.max(L.m,0);
+  let line;
+  if(!x.mem&&!x.learn)line='Every hafiz began with a single ayah. Open a surah and mark what you already know.';
+  else if(due.length)line=`${plural(due.length,'surah')} ${due.length===1?'is':'are'} due for revision today. Keep what you've memorized strong.`;
+  else line="Your revision is up to date — a good moment to learn something new.";
+  const backupOld=(x.mem+x.learn>0)&&(Date.now()-(state.lastBackup||0))>7*864e5;
+  return `
+  ${backupOld?`<div class="notice"><span>${state.lastBackup?'Last backup '+ago(state.lastBackup):'No backup yet'} — your progress lives only on this device.</span><button class="btn sm primary" data-act="export">Back up now</button></div>`:''}
+  <section class="card hero">
+    <div class="hero-text">
+      <div class="eyebrow">${esc(dateStr)}${h?' · '+esc(h):''}</div>
+      <h1 class="display">As-salāmu ʿalaykum</h1>
+      <p class="muted" style="margin:0">${line}</p>
+      <div class="kpis"><div><b>${fmt(x.mem)}</b><span>ayahs memorized</span></div><div><b>${x.sm}</b><span>surahs complete</span></div><div><b>${st.cur}</b><span>day streak</span></div></div>
+    </div>
+    <a class="hero-ring" href="#progress" aria-label="See progress">${ring(x.mem,x.learn,150,13)}</a>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <div class="card-h"><h2>Today</h2><span class="muted sm">${plural(L.r,'revision')} logged</span></div>
+      <div class="goal-top"><span>New ayahs memorized</span><b>${newToday} / ${goal}</b></div>
+      ${bar(Math.min(newToday,goal),0,goal,'lg')}
+      <p class="muted sm" style="margin:8px 0 0">${newToday>=goal?'Daily goal reached — bārakAllāhu fīk!':`${goal-newToday} more to reach today's goal.`}</p>
+      <div class="btnrow"><a class="btn primary" href="#surahs">Mark memorization</a><a class="btn" href="#revise">Revise</a></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Up next</h2><span class="muted sm">${esc(list.name)}</span></div>
+      ${cur?upNext(list,cur):`<p class="muted" style="margin:0">Your revision order is empty. Build your personal order on the <a href="#revise">Revise</a> tab.</p>`}
+    </section>
+  </div>
+  <section class="card">
+    <div class="card-h"><h2>Due for review</h2><span class="muted sm">${plural(due.length,'surah')}</span></div>
+    ${due.length?dueRows(due.slice(0,6))+(due.length>6?`<a class="more" href="#revise">See all ${due.length} →</a>`:''):`<p class="muted" style="margin:0">${x.mem?'Nothing is due right now. Well done.':'Once you memorize surahs, Muhafiz will tell you when each one is due for revision.'}</p>`}
+  </section>
+  ${inprog.length?`<section class="card"><div class="card-h"><h2>Continue memorizing</h2></div><div class="mini-list">${inprog.map(miniRow).join('')}</div></section>`:''}
+  ${weak.length?`<section class="card"><div class="card-h"><h2>Weak spots</h2><span class="muted sm">rated weak last time</span></div><div class="mini-list">${weak.map(miniRow).join('')}</div></section>`:''}`;
+}
+
+const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9ء-ي]/g,'');
+function filteredSurahs(){
+  let arr=S.slice();const q=norm(ui.q);
+  if(q)arr=arr.filter(s=>String(s.n)===q||norm(s.tr).includes(q)||norm(s.en).includes(q)||norm(s.ar).includes(q));
+  if(ui.juz)arr=arr.filter(s=>s.juzA<=ui.juz&&s.juzB>=ui.juz);
+  const f=ui.filter;
+  if(f!=='all')arr=arr.filter(s=>{const c=cnt(s.n);if(f==='mem')return c.m===s.ay;if(f==='learn')return c.m+c.l>0&&c.m<s.ay;if(f==='none')return c.m+c.l===0;if(f==='due')return c.m>0&&dueInfo(s.n).overdue;if(f==='flag')return(state.fl[s.n]||[]).length>0;return true;});
+  if(ui.sort==='reverse')arr.reverse();
+  else if(ui.sort==='short')arr.sort((a,b)=>a.ay-b.ay||a.n-b.n);
+  else if(ui.sort==='long')arr.sort((a,b)=>b.ay-a.ay||a.n-b.n);
+  else if(ui.sort==='progress')arr.sort((a,b)=>{const ca=cnt(a.n),cb=cnt(b.n);return(cb.m+cb.l*.5)/b.ay-(ca.m+ca.l*.5)/a.ay||a.n-b.n;});
+  return arr;
+}
+function surahListHTML(){
+  const arr=filteredSurahs();
+  if(!arr.length)return `<div class="empty">No surahs match.</div>`;
+  return arr.map(s=>{const c=cnt(s.n),done=c.m===s.ay,fl=(state.fl[s.n]||[]).length;
+    return `<a class="srow" href="#surah/${s.n}"><span class="snum ${done?'done':''}">${done?STAR_FILL:STAR}<span style="position:relative">${s.n}</span></span>
+     <span class="sname"><b>${s.tr}</b><small>${s.en} · ${s.ay} ayahs · Juz ${s.juzA}${s.juzB!==s.juzA?'–'+s.juzB:''}${fl?` · ⚑ ${fl}`:''}</small></span>
+     <span class="sprog">${bar(c.m,c.l,s.ay)}<small>${done?'✓ Memorized':c.m+c.l?`${c.m}/${s.ay}`:'—'}</small></span>
+     <span class="sar">${s.ar}</span></a>`;}).join('');
+}
+function renderSurahs(){
+  const chips=[['all','All'],['mem','Memorized'],['learn','In progress'],['none','Not started'],['due','Due'],['flag','Tricky ⚑']];
+  const sorts=[['mushaf','Mushaf order'],['reverse','From An-Nas'],['short','Shortest first'],['long','Longest first'],['progress','Most progress']];
+  return `<section class="card toolbar">
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+     <input id="q" type="search" placeholder="Search name, meaning or number" value="${esc(ui.q)}" autocomplete="off"></div>
+    <div class="chips">${chips.map(([k,l])=>`<button class="chip ${ui.filter===k?'on':''}" data-act="filter" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="selrow"><label>Order <select id="sort">${sorts.map(([k,l])=>`<option value="${k}" ${ui.sort===k?'selected':''}>${l}</option>`).join('')}</select></label>
+     <label>Juz <select id="juzf"><option value="0">All</option>${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${ui.juz===i+1?'selected':''}>Juz ${i+1}</option>`).join('')}</select></label></div>
+  </section>
+  <div class="slist" id="slist">${surahListHTML()}</div>`;
+}
+
+function renderSurah(n){
+  const s=S[n-1];if(!s)return `<div class="empty">Surah not found. <a href="#surahs">Back to surahs</a></div>`;
+  if(ui.surah!==n){ui.surah=n;ui.rangeStart=null;}
+  const str=stStr(n),c=cnt(n),fl=new Set(state.fl[n]||[]),L=state.last[n],di=dueInfo(n);
+  const modes=[['2','Memorized','m2'],['1','Learning','m1'],['0','Not started',''],['f','⚑ Tricky','mf']];
+  const cells=Array.from(str,(ch,i)=>`<button class="cell s${ch}${fl.has(i+1)?' f':''}${ui.rangeStart===i+1?' rs':''}" data-act="cell" data-a="${i+1}" aria-label="Ayah ${i+1}">${i+1}</button>`).join('');
+  const dueTxt=!c.m?'':di.never?' · revise it to start its schedule':di.overdue?' · <b class="warn-t">due now</b>':` · next due in ${Math.max(1,Math.ceil((di.due-Date.now())/864e5))} day(s)`;
+  const prev=S[n-2],next=S[n];
+  return `<a class="back" href="#surahs">← All surahs</a>
+  <section class="card shead">
+    <div class="shead-top"><div><div class="eyebrow">Surah ${s.n} · ${s.type} · Juz ${s.juzA}${s.juzB!==s.juzA?'–'+s.juzB:''} · Page ${s.page}</div>
+      <h1>${s.tr}</h1><div class="muted">${s.en} · ${s.ay} ayahs</div></div><div class="ar big">${s.ar}</div></div>
+    <div style="margin-top:14px">${bar(c.m,c.l,s.ay,'lg')}</div>
+    <div class="legend"><span><i style="background:var(--green)"></i>${c.m} memorized</span><span><i style="background:var(--learn)"></i>${c.l} learning</span><span><i style="background:var(--empty)"></i>${s.ay-c.m-c.l} not started</span>${fl.size?`<span><i style="background:var(--weak);border-radius:50%"></i>${fl.size} tricky</span>`:''}<b style="margin-left:auto;color:var(--ink)">${pctS(c.m,s.ay)}%</b></div>
+    <div class="pn">${prev?`<a href="#surah/${prev.n}">← ${prev.tr}</a>`:'<span></span>'}${next?`<a href="#surah/${next.n}">${next.tr} →</a>`:''}</div>
+  </section>
+  <section class="card">
+    <div class="tools"><div class="seg" role="radiogroup" aria-label="Marking mode">${modes.map(([v,l,cl])=>`<button class="${ui.mode===v?'on '+cl:''}" data-act="mode" data-v="${v}">${l}</button>`).join('')}</div>
+      <button class="toggle ${ui.range?'on':''}" data-act="rangeToggle">${ui.range?'✓ ':''}Range select</button></div>
+    <p class="hint">${ui.range?(ui.rangeStart?`Now tap the <b>last</b> ayah of the range (started at ${ui.rangeStart}).`:'Tap the <b>first</b> ayah of the range, then the last.'):'Tap an ayah to mark it with the selected mode. Tap again to clear it.'}</p>
+    <div class="agrid">${cells}</div>
+    <div class="rangebar">Mark ayahs <input type="number" id="rf" min="1" max="${s.ay}" value="1"> to <input type="number" id="rt" min="1" max="${s.ay}" value="${s.ay}"> <button class="btn sm primary" data-act="applyRange">Apply ${modes.find(m=>m[0]===ui.mode)[1].replace('⚑ ','')}</button>
+      <span style="flex:1"></span><button class="btn sm" data-act="bulk" data-v="2">All memorized</button><button class="btn sm ghost" data-act="bulk" data-v="0">Clear all</button></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Revision</h2>${L?`<span class="muted sm">revised ${plural(L.c,'time')}</span>`:''}</div>
+    <p style="margin:0 0 12px">${L?`Last revised ${ago(L.t)} — <span class="tag ${L.r}">${RL[L.r]}</span>`:'Not revised yet.'}${dueTxt}</p>
+    <div class="rate">${rateBtns('surahrate',n)}</div>
+    <div class="sub"><h3>Add to a revision list</h3>
+      <div class="inline"><select id="al-list">${state.lists.map(l=>`<option value="${l.id}" ${l.id===state.active?'selected':''}>${esc(l.name)}</option>`).join('')}</select>
+      ayahs <input type="number" id="al-a" min="1" max="${s.ay}" value="1"> – <input type="number" id="al-b" min="1" max="${s.ay}" value="${s.ay}"> <button class="btn primary sm" data-act="addFromSurah">Add</button></div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Notes</h2><span class="muted sm" id="nsaved"></span></div>
+    <textarea id="notes" placeholder="Tricky transitions, similar verses (mutashābihāt), your teacher's corrections…">${esc(state.notes[n]||'')}</textarea>
+    ${fl.size?`<div class="flags"><b>Tricky ayahs:</b>${[...fl].map(a=>`<span class="tag f">${a}</span>`).join('')}</div>`:''}
+  </section>`;
+}
+
+function irow(L,it,i){
+  return `<li class="irow ${it.id===(curItem(L)||{}).id?'cur':''}" data-id="${it.id}"><span class="handle" data-handle aria-label="Drag to reorder">⠿</span><span class="inum">${i+1}</span>
+   <button class="iname" data-act="setCur" data-id="${it.id}"><b>${esc(itemLabel(it))}</b><small>${it.lt?`<span class="dot ${it.lr}"></span>${RL[it.lr]} · ${ago(it.lt)}`:'not revised yet'}</small></button>
+   <span class="iact"><button data-act="up" data-id="${it.id}" aria-label="Move up">▲</button><button data-act="down" data-id="${it.id}" aria-label="Move down">▼</button><button data-act="rm" data-id="${it.id}" aria-label="Remove">✕</button></span></li>`;
+}
+function testHTML(){
+  const T=state.tests,t=ui.test;
+  const stats=[];if(T.n)stats.push(`recall ${pctS(T.ok,T.n)}% smooth`);if(T.qn)stats.push(`order ${pctS(T.qok,T.qn)}% correct`);
+  const head=`<div class="card-h"><h2>Test yourself</h2><span class="muted sm">${stats.join(' · ')}</span></div>`;
+  if(!t)return head+`<p class="muted" style="margin:0">Quick self-checks on what you've memorized. Recite out loud, or to a friend who follows along in the mushaf.</p>
+    <div class="btnrow"><button class="btn primary" data-act="testRecall">Recall test</button><button class="btn" data-act="testOrder">Surah order quiz</button></div>`;
+  if(t.kind==='recall'){const s=S[t.s-1];
+    return head+`<div class="test"><div class="eyebrow">Recall test</div><div class="un-top"><p class="prompt">${t.before?`Recite the ayah <b>before</b> ayah ${t.a} of <b>${s.tr}</b>, then continue to ayah ${t.b}.`:`Recite <b>${s.tr}</b> from <b>ayah ${t.a}</b> to ayah ${t.b}.`}</p><div class="ar big">${s.ar}</div></div>
+     <div class="rate"><button class="r-strong" data-act="recallRes" data-r="ok">Smooth</button><button class="r-ok" data-act="recallRes" data-r="hes">Hesitated</button><button class="r-weak" data-act="recallRes" data-r="forgot">Forgot</button></div>
+     <p class="muted sm" style="margin:10px 0 0">"Forgot" flags the ayah as tricky and makes the surah due tomorrow.</p><button class="link" data-act="testEnd">Finish</button></div>`;}
+  const s=S[t.s-1];
+  return head+`<div class="test"><div class="eyebrow">Surah order</div><p class="prompt">Which surah comes <b>${t.dir}</b> <b>${s.tr}</b> <span class="ar" style="color:var(--green)">${s.ar}</span>?</p>
+   <div class="opts">${t.opts.map(o=>{const so=S[o-1];let cl='';if(t.ans!=null){if(o===t.correct)cl='right';else if(o===t.ans)cl='wrong';}
+     return `<button class="${cl}" data-act="orderAns" data-v="${o}" ${t.ans!=null?'disabled':''}>${so.tr}<span class="ar">${so.ar}</span></button>`;}).join('')}</div>
+   ${t.ans!=null?`<p style="margin:0 0 6px">${t.ans===t.correct?'<b class="ok-t">Correct!</b>':`<b class="warn-t">Not quite</b> — it's ${S[t.correct-1].tr} (${t.correct}).`}</p><div class="btnrow tight"><button class="btn primary" data-act="testOrder">Next question</button><button class="btn ghost" data-act="testEnd">Finish</button></div>`:''}</div>`;
+}
+function renderRevise(){
+  const L=activeList(),cur=curItem(L),due=dueList();
+  return `<section class="card">
+    <div class="card-h wrap"><div class="listpick"><select id="listsel" aria-label="Revision list">${state.lists.map(l=>`<option value="${l.id}" ${l.id===L.id?'selected':''}>${esc(l.name)} (${l.items.length})</option>`).join('')}</select></div>
+      <div class="btnrow tight"><button class="btn sm ghost" data-act="newList">+ New list</button><button class="btn sm ghost" data-act="renameList">Rename</button>${state.lists.length>1?`<button class="btn sm ghost danger-t" data-act="delList">Delete</button>`:''}</div></div>
+    ${cur?upNext(L,cur):`<div class="empty">This list is empty. Add surahs, parts of surahs or single ayahs below, in the order you want to revise them.</div>`}
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Your order</h2><span class="muted sm">${L.items.length?'drag ⠿ or use arrows · tap to jump':''}</span></div>
+    <ol class="ilist" id="ilist">${L.items.map((it,i)=>irow(L,it,i)).join('')}</ol>
+    <div class="addform"><h3>Add to “${esc(L.name)}”</h3>
+      <div class="inline"><select id="ai-s">${S.map(s=>`<option value="${s.n}">${s.n}. ${s.tr}${full(s.n)?' ✓':''}</option>`).join('')}</select>
+       <span>ayahs</span><input type="number" id="ai-a" min="1" value="1"><span>–</span><input type="number" id="ai-b" min="1" value="7"><button class="btn primary" data-act="addItem">Add</button></div>
+      <div class="quick"><span class="muted sm">Quick fill:</span><button class="chip" data-act="quick" data-v="mem">All memorized</button><button class="chip" data-act="quick" data-v="memrev">All memorized, from An-Nas</button><button class="chip" data-act="quick" data-v="due">Due now</button><button class="chip" data-act="quick" data-v="weak">Weak & tricky</button>${L.items.length?`<button class="chip danger-t" data-act="quick" data-v="clear">Clear</button>`:''}</div>
+    </div>
+  </section>
+  <section class="card">${testHTML()}</section>
+  <section class="card"><div class="card-h"><h2>Due for review</h2><span class="muted sm">based on your last ratings</span></div>
+    ${due.length?dueRows(ui.dueAll?due:due.slice(0,6))+(due.length>6&&!ui.dueAll?`<button class="link" data-act="dueAll">Show all ${due.length} →</button>`:''):`<p class="muted" style="margin:0">Nothing due. Strong surahs come back after 5–30 days, okay ones after 3, weak ones the next day.</p>`}</section>`;
+}
+
+function heatmap(){
+  const weeks=22,end=new Date();end.setHours(0,0,0,0);const dow=(end.getDay()+6)%7;const start=new Date(end);start.setDate(end.getDate()-dow-(weeks-1)*7);
+  let h='';for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(d>end){h+='<i class="x"></i>';continue;}
+    const k=dkey(d),L=state.log[k],v=L?L.a+L.r*4:0,lv=v===0?0:v<6?1:v<16?2:v<40?3:4;
+    h+=`<i class="l${lv}" title="${k}${L?`: ${Math.max(L.m,0)} new memorized, ${L.r} revisions`:''}"></i>`;}
+  return `<div class="heat">${h}</div><div class="lc-lab" style="max-width:560px;margin-top:6px"><span>${fmtDate(dkey(start))}</span><span>Less <span class="dot"></span><span class="dot" style="background:color-mix(in srgb,var(--green) 55%,var(--empty))"></span><span class="dot" style="background:var(--green)"></span><span class="dot" style="background:var(--gold)"></span> More</span><span>Today</span></div>`;
+}
+function lineChart(){
+  const keys=Object.keys(state.snaps).sort();
+  if(keys.length<2)return `<p class="muted" style="margin:0">Your memorization curve will appear here after two or more days of activity.</p>`;
+  const d0=keys[0],last=keys[keys.length-1],span=Math.max(1,dayDiff(d0,last)),max=Math.max(1,...keys.map(k=>state.snaps[k]));
+  const W=600,H=170,P=6,pts=keys.map(k=>[P+dayDiff(d0,k)/span*(W-2*P),H-P-(state.snaps[k]/max)*(H-2*P-8)]);
+  const line='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+  return `<svg class="lchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--green);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--green);stop-opacity:0"/></linearGradient></defs>
+   <path d="${line} L${pts[pts.length-1][0]},${H-P} L${pts[0][0]},${H-P} Z" fill="url(#lg)"/><path d="${line}" fill="none" style="stroke:var(--green)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+   <div class="lc-lab"><span>${fmtDate(d0)}</span><span>peak ${fmt(max)} ayahs</span><span>${fmtDate(last)}</span></div>`;
+}
+function renderProgress(){
+  const x=totals(),st=streaks(),T=state.tests;
+  const stat=(v,l,c)=>`<div class="stat ${c||''}"><b>${v}</b><span>${l}</span></div>`;
+  return `<section class="card prog-hero">${ring(x.mem,x.learn,210,16)}
+    <div class="txt"><div class="eyebrow">The whole Qurʾan</div><h2>${fmt(x.mem)} of ${fmt(TOTAL)} ayahs</h2>
+     <p class="muted" style="margin:0 0 10px">≈ ${x.pages<10?x.pages.toFixed(1):Math.round(x.pages)} of 604 pages memorized${x.learn?`, with ${fmt(x.learn)} more ayahs in progress`:''}.</p>
+     <div class="legend"><span><i style="background:var(--green)"></i>Memorized</span><span><i style="background:var(--learn)"></i>Learning</span><span><i style="background:var(--empty)"></i>Not started</span></div></div></section>
+  <div class="stats">
+    ${stat(fmt(x.mem),'Ayahs memorized','g')}${stat(fmt(x.learn),'Ayahs in progress','a')}${stat(x.sm+' <small style="font-size:.9rem;color:var(--muted)">/ 114</small>','Surahs memorized','g')}${stat(x.sl,'Surahs in progress','a')}
+    ${stat(x.juzDone+' <small style="font-size:.9rem;color:var(--muted)">/ 30</small>','Juz complete','y')}${stat(fmt(state.revCount||0),'Revisions logged')}${stat(st.cur+' <small style="font-size:.9rem;color:var(--muted)">best '+st.best+'</small>','Day streak','y')}${stat(T.n?pctS(T.ok,T.n)+'%':'—','Recall tests smooth')}
+  </div>
+  <section class="card"><div class="card-h"><h2>Every ayah of the Qurʾan</h2></div>
+    <p class="muted sm" style="margin:-4px 0 12px">Each square is one of the 6,236 ayahs, in mushaf order from Al-Fatihah to An-Nas. Tap any square to see where it is.</p>
+    <canvas id="tap" aria-label="Map of all ayahs"></canvas><div class="tapinfo" id="tapinfo"></div></section>
+  <section class="card"><div class="card-h"><h2>Juz</h2><span class="muted sm">${x.juzDone} of 30 complete</span></div>
+    <div class="juzgrid">${Array.from({length:30},(_,i)=>{const j=i+1,p=x.juz[j]/JUZ_SIZE[j]*100;return `<button class="jt ${p>=100?'done':''} ${p>=55?'hi':''}" data-act="juz" data-v="${j}" title="Juz ${j}: ${x.juz[j]}/${JUZ_SIZE[j]} ayahs"><span class="jf" style="height:${p}%"></span><b>${j}</b><small>${p>0&&p<1?'<1':Math.floor(p)}%</small></button>`;}).join('')}</div></section>
+  <section class="card"><div class="card-h"><h2>114 surahs</h2><span class="muted sm">height = length</span></div>
+    <div class="sky">${S.map(s=>{const c=cnt(s.n);return `<a class="sk" href="#surah/${s.n}" title="${s.n}. ${s.tr} — ${c.m}/${s.ay}" style="height:${Math.max(5,Math.sqrt(s.ay/286)*100)}%"><i class="m" style="height:${c.m/s.ay*100}%"></i><i class="l" style="height:${c.l/s.ay*100}%"></i></a>`;}).join('')}</div>
+    <div class="skylab"><span>Al-Fatihah</span><span>Al-Kahf</span><span>An-Nas</span></div></section>
+  <section class="card"><div class="card-h"><h2>Activity</h2><span class="muted sm">last 22 weeks</span></div>${heatmap()}</section>
+  <section class="card"><div class="card-h"><h2>Memorized over time</h2></div>${lineChart()}</section>`;
+}
+function drawTapestry(){
+  const cv=$('#tap');if(!cv)return;const cols=80,rows=Math.ceil(TOTAL/cols),W=cv.clientWidth,cell=W/cols,H=cell*rows;
+  cv.style.height=H+'px';const dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
+  const C={g:v('--green'),l:v('--learn'),e1:v('--empty'),e2:v('--empty-2'),f:v('--weak')};const gap=Math.max(.5,cell*.14);
+  for(const s of S){const str=stStr(s.n),fl=new Set(state.fl[s.n]||[]);
+    for(let i=0;i<s.ay;i++){const g=OFF[s.n]+i,x=(g%cols)*cell,y=Math.floor(g/cols)*cell,ch=str[i];
+      ctx.fillStyle=ch==='2'?C.g:ch==='1'?C.l:(s.n%2?C.e1:C.e2);ctx.fillRect(x+gap/2,y+gap/2,cell-gap,cell-gap);
+      if(fl.has(i+1)&&cell>3){ctx.fillStyle=C.f;ctx.fillRect(x+cell*.55,y+gap/2,cell*.45-gap/2,cell*.45-gap/2);}}}
+  cv.onclick=e=>{const r=cv.getBoundingClientRect(),c=Math.floor((e.clientX-r.left)/cell),rr=Math.floor((e.clientY-r.top)/cell),g=rr*cols+c;if(c<0||c>=cols||g<0||g>=TOTAL)return;
+    let lo=1,hi=114;while(lo<hi){const m=(lo+hi+1)>>1;if(OFF[m]<=g)lo=m;else hi=m-1;}const s=S[lo-1],a=g-OFF[lo]+1,ch=stStr(lo)[a-1];
+    $('#tapinfo').innerHTML=`<b style="color:var(--ink)">${s.tr}</b> <span class="ar" style="color:var(--green)">${s.ar}</span> · ayah ${a} · Juz ${JUZ_OF[g]} · <span class="tag ${ch==='2'?'strong':ch==='1'?'ok':''}">${ch==='2'?'Memorized':ch==='1'?'Learning':'Not started'}</span> <a href="#surah/${s.n}" style="margin-left:6px">Open →</a>`;};
+}
+
+function goalTargetInput(kind){
+  if(kind==='surah')return `<select id="g-target">${S.map(s=>`<option value="${s.n}">${s.n}. ${s.tr}</option>`).join('')}</select>`;
+  if(kind==='juz')return `<select id="g-target">${Array.from({length:30},(_,i)=>`<option value="${i+1}">Juz ${i+1}</option>`).join('')}</select>`;
+  if(kind==='ayahs')return `<input type="number" id="g-target" min="1" max="${TOTAL}" value="500" style="width:100%">`;
+  return `<input type="number" id="g-target" min="1" max="114" value="10" style="width:100%">`;
+}
+function renderMilestones(){
+  const x=msContext(),unl=MS.filter(m=>state.ms[m.id]).length;const groups=[...new Set(MS.map(m=>m.g))];
+  const goals=state.goals.map(g=>{const[a,b]=goalProg(g,x);let meta='';
+    if(g.doneAt)meta=`<span class="ok-t">✓ Achieved ${fmtDate(g.doneAt)}</span>`;else if(g.due){const d=dayDiff(today(),g.due);meta=d<0?`<span class="warn-t">${-d} day(s) past target</span>`:d===0?'Target date is today':`${d} day(s) left`;}
+    return `<div class="goal-row"><div class="gh"><b>${esc(g.title)}</b><button class="link danger-t" data-act="delGoal" data-id="${g.id}" style="padding:0">Remove</button></div>${bar(Math.min(a,b),0,b,'lg')}<div class="gm"><span>${fmt(Math.min(a,b))} / ${fmt(b)}${g.kind==='surahs'?' surahs':' ayahs'} · ${pctS(Math.min(a,b),b)}%</span><span>${meta}</span></div></div>`;}).join('');
+  return `<section class="card"><div class="card-h"><h2>Milestones</h2><span class="muted sm">${unl} of ${MS.length} reached</span></div>${bar(unl,0,MS.length,'lg')}</section>
+  <section class="card"><div class="card-h"><h2>Your goals</h2></div>
+    ${goals||`<p class="muted" style="margin:0">Set a personal target — e.g. “Finish Juz ʿAmma before Ramadan”.</p>`}
+    <div class="goalform"><input type="text" id="g-title" placeholder="Goal name (optional)">
+      <select id="g-kind"><option value="surah">Memorize a surah</option><option value="juz">Complete a juz</option><option value="ayahs">Reach total ayahs</option><option value="surahs">Reach total surahs</option></select>
+      <span id="g-tw">${goalTargetInput('surah')}</span><input type="date" id="g-due" aria-label="Target date"><button class="btn primary" data-act="addGoal">Add goal</button></div></section>
+  ${groups.map(g=>`<div class="msgroup">${g}</div><div class="msgrid">${MS.filter(m=>m.g===g).map(m=>{const on=state.ms[m.id];const p=!on&&m.p?m.p(x):null;
+    return `<div class="ms ${on?'on':''}"><div class="medal">${MEDAL}</div><b>${m.t}</b><small>${m.d}</small>${on?`<small style="color:var(--gold);font-weight:700">${fmtDate(on)}</small>`:p?`${bar(Math.min(p[0],p[1]),0,p[1])}<small>${fmt(Math.min(p[0],p[1]))} / ${fmt(p[1])}</small>`:''}</div>`;}).join('')}</div>`).join('')}`;
+}
+
+function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]}));}catch(e){return false;}}
+function renderSettings(){
+  const s=state.settings;
+  const seg=(k,val,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(val)===String(v)?'on':''}" data-act="set" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  return `<section class="card"><h2>Your data</h2>
+    <p>${storageOK?'<span class="ok-t">✓ Progress is saved automatically on this device.</span>':'<span class="warn-t">⚠ This browser is not letting Muhafiz save when the file is opened this way.</span> See “Opening on Android” below, or export a backup before closing.'}</p>
+    <p class="muted sm" style="margin:0">No account and no server. Nothing leaves this device unless you export it.</p></section>
+  <section class="card"><h2>Backup & transfer</h2>
+    <p class="muted">Use a backup file to keep your progress safe or to move it between your phone and PC. Importing <b>replaces</b> the progress on this device.</p>
+    <p class="sm" style="margin:0">Last backup: <b>${state.lastBackup?new Date(state.lastBackup).toLocaleString('en-GB'):'never'}</b></p>
+    <div class="btnrow"><button class="btn primary" data-act="export">Export backup file</button>${canShareFiles()?'<button class="btn" data-act="share">Share backup…</button>':''}<button class="btn" data-act="copy">Copy as text</button></div>
+    <div class="btnrow"><label class="btn">Import backup file<input type="file" id="importFile" hidden></label><button class="btn ghost" data-act="pasteOpen">Paste backup text</button></div>
+    <div id="pastebox"></div></section>
+  <section class="card"><h2>Preferences</h2>
+    <div class="setrow"><span>Theme</span>${seg('theme',s.theme,[['auto','Auto'],['light','Light'],['dark','Dark']])}</div>
+    <div class="setrow"><span>Daily goal<small>new ayahs per day</small></span><input type="number" id="goalIn" min="1" max="300" value="${s.goal}"></div>
+    <div class="setrow"><span>Revision pace<small>how soon surahs come due again</small></span>${seg('pace',s.pace,[[0.5,'Intensive'],[1,'Normal'],[2,'Relaxed']])}</div></section>
+  <section class="card"><h2>Opening on Android</h2><ol class="howto">
+    <li>Copy <code>muhafiz.html</code> to your phone, e.g. into <b>Download</b>.</li>
+    <li>Open <b>Chrome</b> and type this in the address bar: <code>file:///sdcard/Download/muhafiz.html</code> — allow file access if asked. Opening it this way lets Chrome save your progress.</li>
+    <li>Bookmark the page so it's one tap away. Opening the file from a Files app or a messenger can work too; if the warning above appears, use the address-bar method.</li>
+    <li>To move progress between phone and PC: <b>Export</b> on one, send the file to the other, <b>Import</b> there.</li></ol></section>
+  <section class="card"><h2>Erase</h2><p class="muted">Delete all progress on this device. Export a backup first.</p><button class="btn danger" data-act="reset">Erase all data</button></section>
+  <p class="foot">Muhafiz 1.0 · works fully offline · made with care for the people of the Qurʾan</p>`;
+}
+
+/* ================= RENDER / ROUTER ================= */
+let lastRoute='';
+function route(){const h=(location.hash.slice(1)||'home').split('/');return{r:h[0],arg:h[1]};}
+function render(){
+  const{r,arg}=route();const nr=r==='surah'?'surahs':r;
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));$('#gear').classList.toggle('on',r==='settings');
+  const V={home:renderHome,surahs:renderSurahs,revise:renderRevise,progress:renderProgress,milestones:renderMilestones,settings:renderSettings};
+  $('#view').innerHTML=r==='surah'?renderSurah(+arg):(V[r]||renderHome)();
+  const key=location.hash;if(key!==lastRoute){lastRoute=key;window.scrollTo(0,0);}
+  if(r==='progress')drawTapestry();
+  if(r==='revise')syncAddItem();
+}
+function renderBanner(){$('#banner').innerHTML=storageOK?'':`<div class="notice warn"><span><b>Progress can't be saved in this mode.</b> Changes will be lost when you close the page — export a backup, or open the file as described in Settings.</span><a class="btn sm" href="#settings">How to fix</a></div>`;}
+function applyTheme(){const t=state.settings.theme;const dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('meta[name=theme-color]').content=dark?'#0c1512':'#0e5a48';}
+function syncAddItem(){const sel=$('#ai-s');if(!sel)return;const s=S[sel.value-1];$('#ai-a').max=s.ay;$('#ai-b').max=s.ay;$('#ai-a').value=1;$('#ai-b').value=s.ay;}
+
+/* ================= MODAL / TOAST / CONFETTI ================= */
+function ask(o){return new Promise(res=>{const m=$('#modal');const hasIn=o.input!=null;
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><h3>${esc(o.title)}</h3>${o.text?`<p>${o.text}</p>`:'<div style="height:12px"></div>'}${hasIn?`<input type="text" id="mIn" value="${esc(o.input)}" placeholder="${esc(o.ph||'')}">`:''}
+   <div class="mact"><button class="btn ghost" data-m="0">${o.cancel||'Cancel'}</button><button class="btn ${o.danger?'danger':'primary'}" data-m="1">${o.ok||'OK'}</button></div></div>`;
+  m.classList.add('open');const inp=$('#mIn');if(inp)setTimeout(()=>{inp.focus();inp.select();},40);
+  const done=v=>{m.classList.remove('open');m.onclick=null;document.removeEventListener('keydown',kd);res(v);};
+  const kd=e=>{if(e.key==='Escape')done(hasIn?null:false);if(e.key==='Enter'&&hasIn)done(inp.value);};document.addEventListener('keydown',kd);
+  m.onclick=e=>{const b=e.target.closest('[data-m]');if(b)done(b.dataset.m==='1'?(hasIn?inp.value:true):(hasIn?null:false));else if(e.target===m)done(hasIn?null:false);};});}
+function toast(title,text,kind){const t=document.createElement('div');t.className='toast '+(kind||'');
+  const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();
+  t.innerHTML=`${kind==='tms'?'<span class="tstar">✦</span>':''}<div><b>${esc(title)}</b>${text?`<span>${esc(text)}</span>`:''}</div>`;
+  box.appendChild(t);requestAnimationFrame(()=>t.classList.add('in'));setTimeout(()=>{t.classList.remove('in');setTimeout(()=>t.remove(),300);},kind==='tms'?4200:2400);}
+function confetti(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('#confetti'),ctx=cv.getContext('2d'),d=window.devicePixelRatio||1,W=cv.width=innerWidth*d,H=cv.height=innerHeight*d;
+  const cols=['#0e5a48','#e3c15a','#b5891a','#3db08c','#d4842a'];
+  const P=Array.from({length:110},()=>({x:W/2+(Math.random()-.5)*W*.4,y:H*.32,vx:(Math.random()-.5)*14*d,vy:(-Math.random()*13-4)*d,s:(5+Math.random()*6)*d,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();(function f(t){const el=t-t0;ctx.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.38*d;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-el/2000);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore();}
+    if(el<2000)requestAnimationFrame(f);else ctx.clearRect(0,0,W,H);})(t0);}
+
+/* ================= BACKUP ================= */
+const backupJSON=()=>JSON.stringify({app:'muhafiz',exported:new Date().toISOString(),data:state});
+const backupName=()=>`muhafiz-backup-${today()}.json`;
+function markBackup(){state.lastBackup=Date.now();flush();}
+function exportFile(){
+  const blob=new Blob([backupJSON()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=backupName();
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);markBackup();toast('Backup exported',backupName()+' — check your Downloads.');render();
+}
+async function shareFile(){try{const f=new File([backupJSON()],backupName(),{type:'application/json'});await navigator.share({files:[f],title:'Muhafiz backup'});markBackup();render();}catch(e){if(e&&e.name!=='AbortError')toast('Sharing failed','Try “Export backup file” instead.');}}
+async function copyBackup(){const txt=backupJSON();try{await navigator.clipboard.writeText(txt);markBackup();toast('Backup copied','Paste it somewhere safe, e.g. a note or a message to yourself.');render();}
+  catch(e){$('#pastebox').innerHTML=`<p class="sm muted">Copy all of this text manually:</p><textarea id="cpy" readonly>${esc(txt)}</textarea>`;const t=$('#cpy');t.focus();t.select();markBackup();}}
+async function importText(txt){
+  let o;try{o=JSON.parse(txt);}catch(e){toast('That is not a valid backup','The text could not be read.');return;}
+  const d=o&&o.data?o.data:o;if(!d||d.v!==1||typeof d.st!=='object'){toast('That is not a Muhafiz backup');return;}
+  const ok=await ask({title:'Replace progress on this device?',text:`The backup${o.exported?' from '+esc(new Date(o.exported).toLocaleString('en-GB')):''} will replace everything currently saved here.`,ok:'Replace',danger:true});
+  if(!ok)return;state=migrate(d);flush();checkMilestones(true);flush();applyTheme();toast('Backup imported','Your progress has been restored.');location.hash='#home';render();
+}
+
+/* ================= TESTS ================= */
+function newRecall(){
+  const pool=[];for(const s of S){const str=state.st[s.n];if(!str)continue;for(let i=0;i<str.length;i++)if(str[i]==='2')pool.push([s.n,i+1]);}
+  if(!pool.length){toast('Nothing to test yet','Mark some ayahs as memorized first.');return null;}
+  const[n,a]=pool[Math.floor(Math.random()*pool.length)],str=state.st[n];let b=a;while(b<a+2&&str[b]==='2')b++;
+  const before=a>1&&str[a-2]==='2'&&Math.random()<.3;return{kind:'recall',s:n,a,b,before};
+}
+function newOrder(){
+  let pool=S.filter(s=>cnt(s.n).m>0).map(s=>s.n);if(pool.length<3)pool=S.map(s=>s.n);
+  const n=pool[Math.floor(Math.random()*pool.length)];const dir=n===1?'after':n===114?'before':Math.random()<.5?'after':'before';const correct=dir==='after'?n+1:n-1;
+  const cand=new Set();for(let d=-4;d<=4;d++){const v=n+d;if(v>=1&&v<=114&&v!==n&&v!==correct)cand.add(v);}
+  return{kind:'order',s:n,dir,correct,opts:shuffle([correct,...shuffle([...cand]).slice(0,3)]),ans:null};
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const act=el.dataset.act,{r,arg}=route(),n=+arg;
+  const L=activeList(),findIt=()=>L.items.find(i=>i.id===el.dataset.id);
+  switch(act){
+  case 'filter':ui.filter=el.dataset.v;render();break;
+  case 'juz':ui.juz=+el.dataset.v;ui.filter='all';ui.q='';location.hash='#surahs';break;
+  case 'mode':ui.mode=el.dataset.v;render();break;
+  case 'rangeToggle':ui.range=!ui.range;ui.rangeStart=null;render();break;
+  case 'cell':{const a=+el.dataset.a;
+    if(ui.range){if(ui.rangeStart==null){ui.rangeStart=a;render();return;}const a0=ui.rangeStart;ui.rangeStart=null;
+      if(ui.mode==='f')toggleFlags(n,Math.min(a0,a),Math.max(a0,a));else setRange(n,a0,a,ui.mode);render();return;}
+    if(ui.mode==='f')toggleFlags(n,a,a);else{const cur=stStr(n)[a-1];setRange(n,a,a,cur===ui.mode?'0':ui.mode);}render();break;}
+  case 'applyRange':{const a=+$('#rf').value,b=+$('#rt').value;if(!a||!b){toast('Enter both ayah numbers');return;}
+    const s=S[n-1],lo=clamp(Math.min(a,b),1,s.ay),hi=clamp(Math.max(a,b),1,s.ay);if(ui.mode==='f')toggleFlags(n,lo,hi);else setRange(n,lo,hi,ui.mode);render();toast(`Ayahs ${lo}–${hi} updated`);break;}
+  case 'bulk':{const v=el.dataset.v,s=S[n-1];if(v==='0'&&!(await ask({title:`Clear all progress for ${s.tr}?`,text:'Every ayah will be set to “not started”.',ok:'Clear',danger:true})))return;setRange(n,1,s.ay,v);render();break;}
+  case 'surahrate':{const sn=+el.dataset.id,s=S[sn-1];logReview(sn,1,s.ay,el.dataset.r);toast(`${s.tr} revised`,`Rated ${RL[el.dataset.r].toLowerCase()} · next due in ${interval(state.last[sn])} day(s)`);render();break;}
+  case 'itemrate':{const it=findIt();if(!it)return;it.lt=Date.now();it.lr=el.dataset.r;logReview(it.s,it.a,it.b,el.dataset.r);advance(L,it);save();toast(`${itemLabel(it)} revised`,RL[el.dataset.r]);render();break;}
+  case 'skip':{const it=curItem(L);if(it){advance(L,it);save();render();}break;}
+  case 'setCur':L.cur=el.dataset.id;save();render();window.scrollTo({top:0,behavior:'smooth'});break;
+  case 'up':case 'down':{const i=L.items.findIndex(x=>x.id===el.dataset.id),j=act==='up'?i-1:i+1;if(j<0||j>=L.items.length)return;[L.items[i],L.items[j]]=[L.items[j],L.items[i]];save();render();break;}
+  case 'rm':{const i=L.items.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const wasCur=curItem(L).id===el.dataset.id;L.items.splice(i,1);if(wasCur)L.cur=L.items[i]?L.items[i].id:(L.items[0]||{}).id||null;save();render();break;}
+  case 'addItem':{const sn=+$('#ai-s').value,s=S[sn-1];let a=clamp(+$('#ai-a').value||1,1,s.ay),b=clamp(+$('#ai-b').value||s.ay,1,s.ay);if(a>b)[a,b]=[b,a];
+    const it={id:uid(),s:sn,a,b};L.items.push(it);if(!L.cur)L.cur=it.id;save();render();toast('Added',itemLabel(it));break;}
+  case 'addFromSurah':{const s=S[n-1],lst=state.lists.find(l=>l.id===$('#al-list').value)||L;let a=clamp(+$('#al-a').value||1,1,s.ay),b=clamp(+$('#al-b').value||s.ay,1,s.ay);if(a>b)[a,b]=[b,a];
+    const it={id:uid(),s:n,a,b};lst.items.push(it);if(!lst.cur)lst.cur=it.id;save();toast(`Added to ${lst.name}`,itemLabel(it));break;}
+  case 'quick':{const v=el.dataset.v;let items=[];
+    if(v==='clear'){if(!(await ask({title:`Clear “${L.name}”?`,ok:'Clear',danger:true})))return;L.items=[];L.cur=null;L.cycles=0;save();render();return;}
+    if(v==='mem'||v==='memrev'){const arr=v==='memrev'?S.slice().reverse():S;for(const s of arr)for(const[a,b]of memRanges(s.n))items.push({id:uid(),s:s.n,a,b});}
+    else if(v==='due'){for(const{s}of dueList())for(const[a,b]of memRanges(s.n))items.push({id:uid(),s:s.n,a,b});}
+    else if(v==='weak'){for(const s of S){const w=state.last[s.n]&&state.last[s.n].r==='weak',f=state.fl[s.n]||[];
+      if(w&&cnt(s.n).m)for(const[a,b]of memRanges(s.n))items.push({id:uid(),s:s.n,a,b});else for(const a of f)items.push({id:uid(),s:s.n,a,b:a});}}
+    if(!items.length){toast('Nothing to add',v==='due'?'No surahs are due right now.':v==='weak'?'No weak or tricky ayahs yet.':'Mark some ayahs as memorized first.');return;}
+    if(L.items.length&&!(await ask({title:`Replace the ${L.items.length} items in “${L.name}”?`,text:`It will be filled with ${plural(items.length,'item')}.`,ok:'Replace'})))return;
+    L.items=items;L.cur=items[0].id;L.cycles=0;save();render();break;}
+  case 'newList':{const nm=await ask({title:'New revision list',input:'',ph:'e.g. Manzil, Weekend, Juz ʿAmma',ok:'Create'});if(nm==null||!nm.trim())return;const nl={id:uid(),name:nm.trim().slice(0,40),items:[],cur:null,cycles:0};state.lists.push(nl);state.active=nl.id;save();render();break;}
+  case 'renameList':{const nm=await ask({title:'Rename list',input:L.name,ok:'Save'});if(nm==null||!nm.trim())return;L.name=nm.trim().slice(0,40);save();render();break;}
+  case 'delList':{if(!(await ask({title:`Delete “${L.name}”?`,text:'The list and its order will be removed. Your memorization progress is not affected.',ok:'Delete',danger:true})))return;state.lists=state.lists.filter(l=>l!==L);state.active=state.lists[0].id;save();render();break;}
+  case 'testRecall':ui.test=newRecall();render();break;
+  case 'testOrder':ui.test=newOrder();render();break;
+  case 'dueAll':ui.dueAll=true;render();break;
+  case 'testEnd':ui.test=null;render();break;
+  case 'recallRes':{const t=ui.test;if(!t)return;const T=state.tests;T.n++;if(el.dataset.r==='ok')T.ok++;dayLog().a++;
+    if(el.dataset.r==='forgot'){const set=new Set(state.fl[t.s]||[]);set.add(t.before?t.a-1:t.a);state.fl[t.s]=[...set].sort((x,y)=>x-y);const Ls=state.last[t.s]||{c:0,k:0};Ls.t=Date.now();Ls.r='weak';Ls.k=0;state.last[t.s]=Ls;toast('Flagged for revision',`${S[t.s-1].tr} is now due tomorrow.`);}
+    commit();ui.test=newRecall();render();break;}
+  case 'orderAns':{const t=ui.test;if(!t||t.ans!=null)return;t.ans=+el.dataset.v;state.tests.qn++;if(t.ans===t.correct)state.tests.qok++;dayLog().a++;commit();render();break;}
+  case 'addGoal':{const kind=$('#g-kind').value,target=+$('#g-target').value;if(!target){toast('Choose a target');return;}
+    let title=$('#g-title').value.trim();if(!title)title=kind==='surah'?`Memorize ${S[target-1].tr}`:kind==='juz'?`Complete Juz ${target}`:kind==='ayahs'?`Reach ${fmt(target)} ayahs`:`Complete ${target} surahs`;
+    state.goals.push({id:uid(),title:title.slice(0,80),kind,target,due:$('#g-due').value||null,created:today(),doneAt:null});commit();render();break;}
+  case 'delGoal':state.goals=state.goals.filter(g=>g.id!==el.dataset.id);save();render();break;
+  case 'set':{const k=el.dataset.k;state.settings[k]=k==='pace'?+el.dataset.v:el.dataset.v;save();if(k==='theme')applyTheme();render();break;}
+  case 'export':exportFile();break;
+  case 'share':shareFile();break;
+  case 'copy':copyBackup();break;
+  case 'pasteOpen':$('#pastebox').innerHTML=`<textarea id="pasteIn" placeholder="Paste the backup text here" style="margin-top:12px"></textarea><div class="btnrow"><button class="btn primary" data-act="pasteImport">Import from text</button></div>`;$('#pasteIn').focus();break;
+  case 'pasteImport':importText($('#pasteIn').value);break;
+  case 'reset':{const v=await ask({title:'Erase all data?',text:'This deletes every ayah, list, note and milestone on this device. Type <b>ERASE</b> to confirm.',input:'',ph:'ERASE',ok:'Erase',danger:true});
+    if(v==null)return;if(v.trim().toUpperCase()!=='ERASE'){toast('Not erased','You need to type ERASE.');return;}state=fresh();flush();ui.test=null;toast('All data erased');location.hash='#home';render();break;}
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){ui.q=t.value;$('#slist').innerHTML=surahListHTML();}
+  else if(t.id==='notes'){const n=+route().arg,v=t.value;if(v.trim())state.notes[n]=v;else delete state.notes[n];save();const ns=$('#nsaved');if(ns){ns.textContent='saved';clearTimeout(ns._t);ns._t=setTimeout(()=>ns.textContent='',1200);}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='sort'){ui.sort=t.value;$('#slist').innerHTML=surahListHTML();}
+  else if(t.id==='juzf'){ui.juz=+t.value;$('#slist').innerHTML=surahListHTML();}
+  else if(t.id==='listsel'){state.active=t.value;save();render();}
+  else if(t.id==='ai-s')syncAddItem();
+  else if(t.id==='g-kind')$('#g-tw').innerHTML=goalTargetInput(t.value);
+  else if(t.id==='goalIn'){state.settings.goal=clamp(+t.value||5,1,300);save();}
+  else if(t.id==='importFile'&&t.files[0]){const fr=new FileReader();fr.onload=()=>importText(fr.result);fr.readAsText(t.files[0]);t.value='';}
+});
+// drag to reorder revision items
+let drag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-handle]');if(!h)return;const row=h.closest('.irow');drag={row};try{h.setPointerCapture(e.pointerId);}catch(_){}row.classList.add('dragging');e.preventDefault();});
+document.addEventListener('pointermove',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY),over=el&&el.closest('.irow');
+  if(e.clientY<60)window.scrollBy(0,-12);else if(e.clientY>innerHeight-90)window.scrollBy(0,12);
+  if(!over||over===drag.row||over.parentNode!==drag.row.parentNode)return;const rows=[...over.parentNode.children],i=rows.indexOf(drag.row),j=rows.indexOf(over);over.parentNode.insertBefore(drag.row,i<j?over.nextSibling:over);});
+const endDrag=()=>{if(!drag)return;const ids=[...drag.row.parentNode.children].map(r=>r.dataset.id),L=activeList();L.items.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));drag.row.classList.remove('dragging');drag=null;save();render();};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(route().r==='progress')drawTapestry();},150);});
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();if(route().r==='progress')drawTapestry();});
+addEventListener('hashchange',render);
+
+/* ================= START ================= */
+load();applyTheme();renderNav();renderBanner();checkMilestones(true);render();
+</script>
+</body>
+</html>
