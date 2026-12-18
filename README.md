@@ -10,7 +10,7 @@ It runs entirely in the browser. There is no account, no server and no tracking.
 
 | Home | Surah | Progress |
 |---|---|---|
-| ![Home screen](docs/screenshots/home.png) | ![Surah screen](docs/screenshots/surah.png) | ![Progress screen](docs/screenshots/progress.png) |
+| ![Home screen](screenshots/home.png) | ![Surah screen](screenshots/surah.png) | ![Progress screen](screenshots/progress.png) |
 
 ## Features
 
