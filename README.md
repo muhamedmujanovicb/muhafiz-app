@@ -4,7 +4,7 @@
 
 It runs entirely in the browser. There is no account, no server and no tracking. Your progress stays on your device unless you export it yourself.
 
-**Live app:** https://&lt;your-username&gt;.github.io/muhafiz
+**Live app:** https://&lt;muhamedmujanovicb&gt;.github.io/muhafiz
 
 ## Screenshots
 
