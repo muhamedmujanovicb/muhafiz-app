@@ -94,10 +94,6 @@ If the browser does not allow saving in the way the file was opened, Muhafiz sho
 - Surah classification as Meccan or Medinan follows one common convention. Scholars differ on a few surahs, including Ar-Raʿd, Ar-Rahman, Al-Insan and Az-Zalzalah.
 - Muhafiz does not include the Qur'anic text itself. It is a tracker to use alongside your mushaf and your teacher.
 
-## How this was built
-
-Muhafiz was built with the help of AI coding tools. I came up with the idea, decided on the features, tested and refined it, and I understand how the code works.
-
 ## License
 
 Released under the MIT License. See [LICENSE](LICENSE).
